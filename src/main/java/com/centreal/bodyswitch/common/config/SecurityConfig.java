@@ -35,7 +35,7 @@ public class SecurityConfig {
 
     private static final String[] WHITE_LIST = {
         "/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**", "/event", "/event/*", "/", "/api/login",
-            "/notice", "/notice/*"
+            "/notice", "/notice/*", "/inquiries"
     };
 
     @Bean
@@ -52,7 +52,7 @@ public class SecurityConfig {
                 csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                        .ignoringRequestMatchers("/h2-console/**")
+                        .ignoringRequestMatchers("/h2-console/**", "/inquiries/**")
         );
 
         http.formLogin(AbstractHttpConfigurer::disable);

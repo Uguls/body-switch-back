@@ -29,9 +29,6 @@ public class Notice extends BaseTimeEntity {
     @Column(name = "view_count")
     private Integer viewCount = 0;
 
-    @Column(name = "image_urls")
-    private List<String> imageUrls;
-
     public void increaseViewCount() {
         this.viewCount++;
     }

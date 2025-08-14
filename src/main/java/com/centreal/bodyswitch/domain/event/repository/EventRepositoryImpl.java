@@ -13,12 +13,13 @@ import org.springframework.data.domain.Page;
 
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+
 import java.time.LocalDate;
 import java.util.List;
 
 import static com.centreal.bodyswitch.domain.event.entity.QEvent.event;
 
-public class EventRepositoryImpl implements EventRepositoryCustom{
+public class EventRepositoryImpl implements EventRepositoryCustom {
 
     private final JPAQueryFactory queryFactory;
 

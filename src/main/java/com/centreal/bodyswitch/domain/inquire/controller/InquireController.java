@@ -1,6 +1,6 @@
 package com.centreal.bodyswitch.domain.inquire.controller;
 
-import com.centreal.bodyswitch.domain.inquire.dto.request.InquireRequest;
+import com.centreal.bodyswitch.domain.inquire.dto.request.SaveInquireRequest;
 import com.centreal.bodyswitch.domain.inquire.service.InquireService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +18,8 @@ public class InquireController {
     private final InquireService inquireService;
 
     @PostMapping
-    public ResponseEntity<Void> submitInquire(@Valid @RequestBody InquireRequest request) {
+    public ResponseEntity<String> submitInquire(@Valid @RequestBody SaveInquireRequest request) {
         inquireService.createInquire(request);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("성공적으로 문의를 남겼습니다.");
     }
 }

@@ -5,25 +5,34 @@ spring:
   # jpa
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     properties:
       hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: false
+        show_sql: false
 
-  # h2
-  h2:
-    console:
-      enabled: true
-      settings:
-        trace: false
-        web-allow-others: true
+  #  # h2
+#  h2:
+#    console:
+#      enabled: true
+#      settings:
+#        trace: false
+#        web-allow-others: true
 
-  # db
+  # h2-db
+#  datasource:
+#    driver-class-name: org.h2.Driver
+#    url: jdbc:h2:mem:body-switch
+#    username: sa
+#    password:
+
+  # mysql-db
   datasource:
-    driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:body-switch
-    username: sa
-    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/body_switch
+    username: root
+    password: root
 
 # logging
 logging.level:

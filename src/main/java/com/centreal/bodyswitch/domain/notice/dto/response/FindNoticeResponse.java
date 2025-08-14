@@ -16,14 +16,12 @@ import java.util.List;
 public class FindNoticeResponse {
     private String title;
     private String content;
-    private List<String> imgUrl;
     private LocalDate createdAt;
 
     @QueryProjection
-    public FindNoticeResponse(String title, String content, List<String> imgUrl, LocalDate createdAt) {
+    public FindNoticeResponse(String title, String content, LocalDate createdAt) {
         this.title = title;
         this.content = content;
-        this.imgUrl = imgUrl;
         this.createdAt = createdAt;
     }
 }

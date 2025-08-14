@@ -1,5 +1,6 @@
 package com.centreal.bodyswitch.domain.inquire.entity;
 
+import com.centreal.bodyswitch.common.BaseTimeEntity;
 import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -13,7 +14,7 @@ import java.time.LocalDate;
 @Table(name = "inquire")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Inquire {
+public class Inquire extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,9 +41,6 @@ public class Inquire {
 
     @Enumerated(EnumType.STRING)
     private InquireStatus status = InquireStatus.PENDING;
-
-    @Column(name = "created_at")
-    private LocalDate createdAt;
 
     @Builder
     public Inquire(String name, String company, String position, String number, String phoneNumber, String email, String content) {

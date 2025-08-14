@@ -41,7 +41,7 @@ public class FindEventListResponse {
                     .title(event.getTitle())
                     .content(event.getContent())
                     .endTime(event.getEndDate())
-                    .imageUrl(event.getImageUrl().getFirst())
+                    .imageUrl(event.getImageUrl())
                     .build();
         }
     }

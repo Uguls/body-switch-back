@@ -39,7 +39,7 @@ public class Event extends BaseTimeEntity {
     private LocalDate endDate;
 
     @Column(name = "image_url")
-    private List<String> imageUrl;
+    private String imageUrl;
 
     @Enumerated(EnumType.STRING)
     private EventStatus status;

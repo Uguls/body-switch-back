@@ -1,6 +1,6 @@
 package com.centreal.bodyswitch.domain.inquire.service;
 
-import com.centreal.bodyswitch.domain.inquire.dto.request.InquireRequest;
+import com.centreal.bodyswitch.domain.inquire.dto.request.SaveInquireRequest;
 import com.centreal.bodyswitch.domain.inquire.entity.Inquire;
 import com.centreal.bodyswitch.domain.inquire.repository.InquireRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +14,7 @@ public class InquireService {
     private final InquireRepository inquireRepository;
 
     @Transactional
-    public void createInquire(InquireRequest request) {
+    public void createInquire(SaveInquireRequest request) {
         Inquire inquire = Inquire.builder()
                 .name(request.getName())
                 .company(request.getCompany())

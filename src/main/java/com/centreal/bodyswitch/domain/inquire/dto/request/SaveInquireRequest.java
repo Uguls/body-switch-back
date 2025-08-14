@@ -1,13 +1,17 @@
 package com.centreal.bodyswitch.domain.inquire.dto.request;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Builder
-public class InquireRequest {
+@AllArgsConstructor
+@NoArgsConstructor
+public class SaveInquireRequest {
 
-    private final String name;
+    private String name;
     private String company;
     private String position;
     private String number;

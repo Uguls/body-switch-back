@@ -34,7 +34,6 @@ public class NoticeService {
                 .title(notice.getTitle())
                 .content(notice.getContent())
                 .createdAt(notice.getCreatedAt())
-                .imgUrl(notice.getImageUrls())
                 .build();
         return findNoticeResponse;
     }

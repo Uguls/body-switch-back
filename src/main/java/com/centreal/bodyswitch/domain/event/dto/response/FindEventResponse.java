@@ -17,13 +17,13 @@ import java.util.List;
 public class FindEventResponse {
     private String title;
     private String content;
-    private List<String> imgUrl;
+    private String imgUrl;
     private LocalDate endDate;
     private LocalDate createdAt;
     private EventNavigationResponse previousEvent;
 
     @QueryProjection
-    public FindEventResponse(String title, String content, List<String> imgUrl, LocalDate endDate, LocalDate createdAt) {
+    public FindEventResponse(String title, String content, String imgUrl, LocalDate endDate, LocalDate createdAt) {
         this.title = title;
         this.content = content;
         this.imgUrl = imgUrl;
@@ -31,7 +31,7 @@ public class FindEventResponse {
         this.createdAt = createdAt;
     }
 
-    public FindEventResponse(String title, String content, List<String> imgUrl, LocalDate endDate, LocalDate createdAt, EventNavigationResponse previousEvent) {
+    public FindEventResponse(String title, String content, String imgUrl, LocalDate endDate, LocalDate createdAt, EventNavigationResponse previousEvent) {
         this.title = title;
         this.content = content;
         this.imgUrl = imgUrl;
