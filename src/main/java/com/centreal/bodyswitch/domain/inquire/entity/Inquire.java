@@ -52,4 +52,8 @@ public class Inquire extends BaseTimeEntity {
         this.email = email;
         this.content = content;
     }
+
+    public void changeStatus(InquireStatus status) {
+        this.status = status;
+    }
 }

@@ -37,3 +37,9 @@ spring:
 # logging
 logging.level:
   org.hibernate.SQL: debug
+
+# jwt
+jwt:
+  secret: CentrealBodySwitchJWTSecretKey2024SecureHashingAlgorithmHS512CompliantTokenSigningKeyForAuthenticationAndAuthorization
+  accessToken-expiration-time: 3600000  # 1시간
+  refreshToken-expiration-time: 604800000  # 7일

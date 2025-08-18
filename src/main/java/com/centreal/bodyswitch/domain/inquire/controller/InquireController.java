@@ -1,14 +1,15 @@
 package com.centreal.bodyswitch.domain.inquire.controller;
 
+import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.dto.request.InquireFindCondition;
 import com.centreal.bodyswitch.domain.inquire.dto.request.SaveInquireRequest;
+import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireListResponse;
+import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireResponse;
 import com.centreal.bodyswitch.domain.inquire.service.InquireService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,4 +23,34 @@ public class InquireController {
         inquireService.createInquire(request);
         return ResponseEntity.ok("성공적으로 문의를 남겼습니다.");
     }
+
+    @GetMapping("/")
+    public ResponseEntity<FindInquireListResponse> findInquiresList(
+            @ModelAttribute InquireFindCondition condition,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
+        FindInquireListResponse inquireResponse = inquireService.findInquiresList(condition, page, size);
+
+        return ResponseEntity.ok(inquireResponse);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<FindInquireResponse> findInquire(
+            @PathVariable(name = "id") Long id
+    ) {
+        FindInquireResponse response = inquireService.findInquire(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/change-status")
+    public ResponseEntity<String> changeStatus(
+            @PathVariable(name = "id") Long id,
+            @RequestBody InquireStatus status
+    ) {
+        inquireService.changeStatus(id, status);
+
+        return ResponseEntity.ok("성공적으로 변경되었습니다.");
+    }
+
 }

@@ -38,4 +38,10 @@ public class NoticeService {
         return findNoticeResponse;
     }
 
+    public FindNoticeListResponse findKeywordNoticeList(String keyword, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Notice> notices = noticeRepository.findNoticesWithKeyword(keyword, pageable);
+
+        return FindNoticeListResponse.from(notices);
+    }
 }

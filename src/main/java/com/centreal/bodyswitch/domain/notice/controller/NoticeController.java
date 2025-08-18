@@ -26,6 +26,16 @@ public class NoticeController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/search/{keyword}")
+    public ResponseEntity<FindNoticeListResponse> findKeywordNoticeList(
+            @PathVariable(name = "keyword") String keyword,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
+        FindNoticeListResponse response = noticeService.findKeywordNoticeList(keyword, page, size);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<FindNoticeResponse> findEvent(
             @PathVariable(name = "id") Long id

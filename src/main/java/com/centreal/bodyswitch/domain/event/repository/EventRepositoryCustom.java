@@ -1,7 +1,6 @@
 package com.centreal.bodyswitch.domain.event.repository;
 
 import com.centreal.bodyswitch.domain.event.constant.EventStatus;
-import com.centreal.bodyswitch.domain.event.dto.response.FindEventResponse;
 import com.centreal.bodyswitch.domain.event.dto.response.EventNavigationResponse;
 import com.centreal.bodyswitch.domain.event.entity.Event;
 import org.springframework.data.domain.Page;

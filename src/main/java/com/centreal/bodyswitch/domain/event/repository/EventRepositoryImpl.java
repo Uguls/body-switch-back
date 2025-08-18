@@ -1,12 +1,9 @@
 package com.centreal.bodyswitch.domain.event.repository;
 
 import com.centreal.bodyswitch.domain.event.constant.EventStatus;
-import com.centreal.bodyswitch.domain.event.dto.response.FindEventResponse;
-import com.centreal.bodyswitch.domain.event.dto.response.QFindEventResponse;
 import com.centreal.bodyswitch.domain.event.dto.response.EventNavigationResponse;
 import com.centreal.bodyswitch.domain.event.dto.response.QEventNavigationResponse;
 import com.centreal.bodyswitch.domain.event.entity.Event;
-import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Page;

@@ -38,6 +38,26 @@ public class NoticeRepositoryImpl implements NoticeRepositoryCustom {
     }
 
     @Override
+    public Page<Notice> findNoticesWithKeyword(String keyword, Pageable pageable) {
+
+        List<Notice> noticeList = queryFactory
+                .selectFrom(notice)
+                .where(notice.title.containsIgnoreCase(keyword))
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .orderBy(notice.createdAt.desc())
+                .fetch();
+
+        Long total = queryFactory
+                .select(notice.count())
+                .where(notice.title.containsIgnoreCase(keyword))
+                .from(notice)
+                .fetchOne();
+
+        return new PageImpl<>(noticeList, pageable, total != null ? total : 0L);
+    }
+
+    @Override
     public Notice findNotice(Long id) {
         return queryFactory
                 .selectFrom(notice)

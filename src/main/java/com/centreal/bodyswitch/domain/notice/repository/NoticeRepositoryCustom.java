@@ -8,5 +8,7 @@ import org.springframework.data.domain.Pageable;
 public interface NoticeRepositoryCustom {
     Page<Notice> findNotices(Pageable pageable);
 
+    Page<Notice> findNoticesWithKeyword(String keyword,Pageable pageable);
+
     Notice findNotice(Long id);
 }
