@@ -2,6 +2,7 @@ package com.centreal.bodyswitch.common.security.jwt;
 
 import com.centreal.bodyswitch.common.security.CustomUserDetails;
 import com.centreal.bodyswitch.common.security.CustomUserDetailsService;
+import com.centreal.bodyswitch.common.service.TokenBlacklistService;
 import com.centreal.bodyswitch.domain.admin.repository.AdminRepository;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
@@ -26,6 +27,7 @@ public class JwtTokenProvider {
 
 	private final AdminRepository adminRepository;
 	private final CustomUserDetailsService customUserDetailsService;
+	private final TokenBlacklistService tokenBlacklistService;
 
 	private static final String AUTHORIZATION_HEADER = "Authorization";
 	private static final String BEARER_PREFIX = "Bearer ";
@@ -71,9 +73,11 @@ public class JwtTokenProvider {
 
 		long now = (new Date()).getTime();
 		Date validity = new Date(now + this.refreshTokenExpirationTime);
+		String jti = java.util.UUID.randomUUID().toString();
 
 		return Jwts.builder()
 			.subject(loginId)
+			.id(jti)
 			.issuedAt(new Date())
 			.expiration(validity)
 			.signWith(secretKey, Jwts.SIG.HS512)
@@ -83,7 +87,12 @@ public class JwtTokenProvider {
 	public void validateToken(String token) throws JwtAuthenticationException {
 		try {
 			JwtParser parser = Jwts.parser().verifyWith(secretKey).build();
-			parser.parseClaimsJws(token);
+			Jws<Claims> claims = parser.parseClaimsJws(token);
+			
+			String tokenId = claims.getBody().getId();
+			if (tokenId != null && tokenBlacklistService.isTokenBlacklisted(tokenId)) {
+				throw new JwtAuthenticationException(JwtExceptionCode.BLACKLISTED_TOKEN);
+			}
 		} catch (SecurityException | MalformedJwtException e) {
 			throw new JwtAuthenticationException(JwtExceptionCode.INVALID_SIGNATURE);
 		} catch (ExpiredJwtException e) {
@@ -106,6 +115,19 @@ public class JwtTokenProvider {
 		UserDetails userDetails = customUserDetailsService.loadUserByUsername(loginId);
 
 		return new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+	}
+
+	public String getTokenId(String token) {
+		try {
+			JwtParser parser = Jwts.parser()
+				.verifyWith(secretKey)
+				.build();
+
+			Jws<Claims> claims = parser.parseSignedClaims(token);
+			return claims.getBody().getId();
+		} catch (Exception e) {
+			return null;
+		}
 	}
 
 }

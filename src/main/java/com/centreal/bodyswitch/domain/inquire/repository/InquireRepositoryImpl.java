@@ -1,6 +1,6 @@
 package com.centreal.bodyswitch.domain.inquire.repository;
 
-import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.constants.InquireStatus;
 import com.centreal.bodyswitch.domain.inquire.dto.request.InquireFindCondition;
 import com.centreal.bodyswitch.domain.inquire.entity.Inquire;
 import com.querydsl.core.types.dsl.BooleanExpression;
@@ -39,7 +39,7 @@ public class InquireRepositoryImpl implements InquireRepositoryCustom {
                 )
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
-                .orderBy(inquire.createdAt.desc())
+                .orderBy(inquire.id.desc())
                 .fetch();
 
         JPAQuery<Long> countQuery = queryFactory
@@ -67,7 +67,7 @@ public class InquireRepositoryImpl implements InquireRepositoryCustom {
     }
 
     private BooleanExpression keywordContains(String keyword) {
-        return StringUtils.hasText(keyword) ? inquire.company.contains(keyword).or(inquire.name.contains(keyword)) : null;
+        return StringUtils.hasText(keyword) ? inquire.content.contains(keyword).or(inquire.name.contains(keyword)) : null;
     }
 
     private BooleanExpression statusEq(InquireStatus status) {

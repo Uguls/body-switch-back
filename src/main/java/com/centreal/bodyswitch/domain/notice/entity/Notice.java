@@ -3,6 +3,7 @@ package com.centreal.bodyswitch.domain.notice.entity;
 import com.centreal.bodyswitch.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -23,7 +24,8 @@ public class Notice extends BaseTimeEntity {
     @Column(nullable = false)
     private String author;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Lob
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String content;
 
     @Column(name = "view_count")
@@ -31,5 +33,17 @@ public class Notice extends BaseTimeEntity {
 
     public void increaseViewCount() {
         this.viewCount++;
+    }
+
+    public void updateNotice(String title, String content) {
+        this.title = title;
+        this.content = content;
+    }
+
+    @Builder
+    public Notice(String title, String author, String content) {
+        this.title = title;
+        this.author = author;
+        this.content = content;
     }
 }

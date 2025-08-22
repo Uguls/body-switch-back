@@ -37,7 +37,7 @@ public class AuthController {
         Cookie refreshTokenCookie = new Cookie("refreshToken", loginResult.getRefreshToken());
         refreshTokenCookie.setHttpOnly(true);
         refreshTokenCookie.setSecure(false); // 개발환경용, 프로덕션에서는 true
-        refreshTokenCookie.setPath("/admin/refresh");
+        refreshTokenCookie.setPath("/");
         refreshTokenCookie.setMaxAge(7 * 24 * 60 * 60); // 7일
         response.addCookie(refreshTokenCookie);
         
@@ -68,7 +68,7 @@ public class AuthController {
         Cookie newRefreshTokenCookie = new Cookie("refreshToken", loginResult.getRefreshToken());
         newRefreshTokenCookie.setHttpOnly(true);
         newRefreshTokenCookie.setSecure(false); // 개발환경용, 프로덕션에서는 true
-        newRefreshTokenCookie.setPath("/admin/refresh");
+        newRefreshTokenCookie.setPath("/");
         newRefreshTokenCookie.setMaxAge(7 * 24 * 60 * 60); // 7일
         response.addCookie(newRefreshTokenCookie);
         
@@ -76,8 +76,19 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletResponse response) {
-        authService.logout();
+    public ResponseEntity<String> logout(HttpServletRequest request, HttpServletResponse response) {
+        // 쿠키에서 refreshToken 추출
+        String refreshToken = null;
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("refreshToken".equals(cookie.getName())) {
+                    refreshToken = cookie.getValue();
+                    break;
+                }
+            }
+        }
+        
+        authService.logout(refreshToken);
         
         // RefreshToken 쿠키 삭제
         Cookie refreshTokenCookie = new Cookie("refreshToken", null);

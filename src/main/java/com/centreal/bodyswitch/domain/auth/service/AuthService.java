@@ -1,14 +1,19 @@
 package com.centreal.bodyswitch.domain.auth.service;
 
+import com.centreal.bodyswitch.common.security.CustomUserDetails;
 import com.centreal.bodyswitch.common.security.jwt.JwtTokenProvider;
+import com.centreal.bodyswitch.common.service.TokenBlacklistService;
 import com.centreal.bodyswitch.domain.admin.constants.AdminExceptionCode;
 import com.centreal.bodyswitch.domain.admin.entity.Admin;
 import com.centreal.bodyswitch.domain.admin.exception.AdminException;
 import com.centreal.bodyswitch.domain.admin.repository.AdminRepository;
+import com.centreal.bodyswitch.domain.auth.constants.AuthExceptionCode;
 import com.centreal.bodyswitch.domain.auth.dto.request.LoginRequest;
 import com.centreal.bodyswitch.domain.auth.dto.request.SignupRequest;
 import com.centreal.bodyswitch.domain.auth.dto.response.LoginResponse;
 import com.centreal.bodyswitch.domain.auth.dto.response.SignupResponse;
+import com.centreal.bodyswitch.domain.auth.exception.AuthException;
+import com.centreal.bodyswitch.common.audit.AuditLogService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +33,8 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final TokenBlacklistService tokenBlacklistService;
+    private final AuditLogService auditLogService;
 
     @Getter
     @AllArgsConstructor
@@ -46,7 +53,7 @@ public class AuthService {
         String refreshToken = jwtTokenProvider.createRefreshToken(authentication);
         
         Admin admin = adminRepository.findByLoginId(request.getLoginId())
-                .orElseThrow(() -> new AdminException(AdminExceptionCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new AuthException(AuthExceptionCode.USER_NOT_FOUND));
 
         LoginResponse loginResponse = LoginResponse.builder()
                 .accessToken(accessToken)
@@ -54,20 +61,31 @@ public class AuthService {
                 .username(admin.getUsername())
                 .build();
 
+        // 로그인 감사 로그 기록
+        CustomUserDetails userDetails = new CustomUserDetails(admin);
+        auditLogService.logLoginAction(userDetails);
+
         return new LoginResult(loginResponse, refreshToken);
     }
 
     public LoginResult refreshToken(String refreshToken) {
         jwtTokenProvider.validateToken(refreshToken);
+        
+        String tokenId = jwtTokenProvider.getTokenId(refreshToken);
+        if (tokenBlacklistService.isTokenBlacklisted(tokenId)) {
+            throw new AuthException(AuthExceptionCode.INVALID_TOKEN);
+        }
+        
         Authentication authentication = jwtTokenProvider.getAuthentication(refreshToken);
+        
+        tokenBlacklistService.blacklistToken(tokenId);
         
         String newAccessToken = jwtTokenProvider.createAccessToken(authentication);
         String newRefreshToken = jwtTokenProvider.createRefreshToken(authentication);
-        
-        String loginId = jwtTokenProvider.getAuthentication(refreshToken).getName();
-        Admin admin = adminRepository.findByLoginId(loginId)
-                .orElseThrow(() -> new AdminException(AdminExceptionCode.USER_NOT_FOUND));
-        
+
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        Admin admin = userDetails.getAdmin();
+
         LoginResponse loginResponse = LoginResponse.builder()
                 .accessToken(newAccessToken)
                 .loginId(admin.getLoginId())
@@ -80,7 +98,7 @@ public class AuthService {
     @Transactional
     public SignupResponse signup(SignupRequest request) {
         if (adminRepository.findByLoginId(request.getLoginId()).isPresent()) {
-            throw new AdminException(AdminExceptionCode.USERNAME_ALREADY_EXISTS);
+            throw new AuthException(AuthExceptionCode.USERNAME_ALREADY_EXISTS);
         }
         
         String encodedPassword = passwordEncoder.encode(request.getPassword());
@@ -100,7 +118,14 @@ public class AuthService {
                 .build();
     }
 
-    public void logout() {
+    public void logout(String refreshToken) {
+        if (refreshToken != null) {
+            String tokenId = jwtTokenProvider.getTokenId(refreshToken);
+            if (tokenId != null) {
+                tokenBlacklistService.blacklistToken(tokenId);
+            }
+        }
+        
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null) {
             SecurityContextHolder.getContext().setAuthentication(null);

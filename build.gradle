@@ -13,6 +13,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven { url 'https://repo.linkhub.co.kr' }
 }
 
 // 4. 프로젝트 의존성 추가
@@ -43,6 +44,19 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
     implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // tika
+    implementation 'org.apache.tika:tika-core:3.1.0'
+    
+    // image optimization
+    implementation 'net.coobird:thumbnailator:0.4.20'
+
+    // caffeine
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
+
+    // pop bill
+    implementation 'kr.co.linkhub:popbill-spring-boot-starter:1.16.4'
 }
 
 tasks.named('test') {

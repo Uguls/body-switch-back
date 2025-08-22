@@ -1,26 +1,29 @@
 package com.centreal.bodyswitch.domain.inquire.service;
 
-import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.constants.InquireExceptionCode;
+import com.centreal.bodyswitch.domain.inquire.constants.InquireStatus;
 import com.centreal.bodyswitch.domain.inquire.dto.request.InquireFindCondition;
 import com.centreal.bodyswitch.domain.inquire.dto.request.SaveInquireRequest;
 import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireListResponse;
 import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireResponse;
 import com.centreal.bodyswitch.domain.inquire.entity.Inquire;
+import com.centreal.bodyswitch.domain.inquire.exception.InquireException;
 import com.centreal.bodyswitch.domain.inquire.repository.InquireRepository;
+import com.centreal.bodyswitch.common.security.CustomUserDetails;
+import com.centreal.bodyswitch.common.audit.AuditAction;
+import com.centreal.bodyswitch.common.audit.AuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class InquireService {
 
     private final InquireRepository inquireRepository;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public void createInquire(SaveInquireRequest request) {
@@ -45,10 +48,11 @@ public class InquireService {
     }
 
     public FindInquireResponse findInquire(Long id) {
-        Inquire inquire = inquireRepository.findInquireById(id).orElseThrow(() -> new RuntimeException("inquire id not found"));
+        Inquire inquire = inquireRepository.findInquireById(id).orElseThrow(() -> new InquireException(InquireExceptionCode.INQUIRE_NOT_FOUND));
         FindInquireResponse response = FindInquireResponse.builder()
                 .id(inquire.getId())
                 .company(inquire.getCompany())
+                .number(inquire.getNumber())
                 .phoneNumber(inquire.getPhoneNumber())
                 .createdAt(inquire.getCreatedAt())
                 .position(inquire.getPosition())
@@ -61,9 +65,20 @@ public class InquireService {
     }
 
     @Transactional
-    public void changeStatus(Long id, InquireStatus status) {
-        Inquire inquire = inquireRepository.findInquireById(id).orElseThrow(() -> new RuntimeException("inquire id not found"));
+    public void changeStatus(Long id, InquireStatus status, CustomUserDetails user) {
+        Inquire inquire = inquireRepository.findInquireById(id).orElseThrow(() -> new InquireException(InquireExceptionCode.INQUIRE_NOT_FOUND));
 
+        InquireStatus previousStatus = inquire.getStatus();
         inquire.changeStatus(status);
+
+        // 감사 로그 기록
+        auditLogService.logAction(
+                AuditAction.INQUIRY_STATUS_CHANGED,
+                "INQUIRY",
+                id.toString(),
+                user,
+                String.format("문의사항 상태 변경: %s → %s (문의자: %s)", 
+                        previousStatus, status, inquire.getName())
+        );
     }
 }

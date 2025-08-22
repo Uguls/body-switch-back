@@ -1,14 +1,12 @@
 package com.centreal.bodyswitch.domain.event.dto.response;
 
+import com.centreal.bodyswitch.domain.event.constants.EventStatus;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.querydsl.core.annotations.QueryProjection;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Getter
 @Builder
@@ -17,26 +15,23 @@ import java.util.List;
 public class FindEventResponse {
     private String title;
     private String content;
+    private String subTitle;
     private String imgUrl;
-    private LocalDate endDate;
     private LocalDate createdAt;
+    private EventStatus status;
+    private LocalDate startDate;
+    private LocalDate endDate;
     private EventNavigationResponse previousEvent;
 
-    @QueryProjection
-    public FindEventResponse(String title, String content, String imgUrl, LocalDate endDate, LocalDate createdAt) {
+    public FindEventResponse(String title, String content, String subTitle, String imgUrl, LocalDate createdAt, EventStatus status, LocalDate startDate, LocalDate endDate,  EventNavigationResponse previousEvent) {
         this.title = title;
         this.content = content;
+        this.subTitle = subTitle;
         this.imgUrl = imgUrl;
-        this.endDate = endDate;
         this.createdAt = createdAt;
-    }
-
-    public FindEventResponse(String title, String content, String imgUrl, LocalDate endDate, LocalDate createdAt, EventNavigationResponse previousEvent) {
-        this.title = title;
-        this.content = content;
-        this.imgUrl = imgUrl;
+        this.status = status;
+        this.startDate = startDate;
         this.endDate = endDate;
-        this.createdAt = createdAt;
         this.previousEvent = previousEvent;
     }
 }

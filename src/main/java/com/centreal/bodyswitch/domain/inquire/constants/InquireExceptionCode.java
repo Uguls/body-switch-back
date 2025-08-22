@@ -1,4 +1,4 @@
-package com.centreal.bodyswitch.domain.event.constant;
+package com.centreal.bodyswitch.domain.inquire.constants;
 
 import com.centreal.bodyswitch.common.response.ResponseCode;
 import lombok.Getter;
@@ -7,8 +7,8 @@ import org.springframework.http.HttpStatus;
 
 @Getter
 @RequiredArgsConstructor
-public enum EventSuccess implements ResponseCode {
-    EVENT_LIST_FIND_SUCCESS(HttpStatus.OK, "이벤트 목록 조회 성공", "EVENT_LIST_FIND_SUCCESS");
+public enum InquireExceptionCode implements ResponseCode {
+    INQUIRE_NOT_FOUND(HttpStatus.CONFLICT, "이미 존재하는 사용자명입니다.", "INQUIRE_NOT_FOUND");
 
     private final HttpStatus httpStatus;
     private final String message;

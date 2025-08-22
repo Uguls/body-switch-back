@@ -1,14 +1,12 @@
 package com.centreal.bodyswitch.domain.inquire.entity;
 
 import com.centreal.bodyswitch.common.BaseTimeEntity;
-import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.constants.InquireStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "inquire")

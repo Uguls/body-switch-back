@@ -5,6 +5,7 @@ import com.centreal.bodyswitch.common.security.filter.JwtAuthenticationFilter;
 import com.centreal.bodyswitch.common.security.jwt.JwtTokenProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -34,10 +35,17 @@ public class SecurityConfig {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final JwtTokenProvider tokenProvider;
+    
+    @Value("${app.cors.allowed-origins}")
+    private String allowedOrigins;
+    
+    @Value("${app.cors.production-mode:false}")
+    private boolean productionMode;
 
     private static final String[] WHITE_LIST = {
             "/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**", "/event", "/event/*", "/",
-            "/notice", "/notice/*", "/inquiries", "/notice/search/*", "/auth/**"
+            "/notice", "/notice/*", "/inquiries", "/notice/search/*", "/auth/**",
+            "/event/images/**"
     };
 
     @Bean
@@ -82,7 +90,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
+        
+        if (productionMode) {
+            // 운영환경: 명시적으로 허용된 origins만 설정
+            config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+        } else {
+            // 개발환경: 설정된 origins 허용
+            config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+            // 개발 편의를 위해 localhost 패턴도 허용
+            config.addAllowedOriginPattern("http://localhost:*");
+        }
+        
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "X-XSRF-TOKEN"));
         config.setAllowCredentials(true);

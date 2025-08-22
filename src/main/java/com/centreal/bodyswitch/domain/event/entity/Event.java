@@ -1,14 +1,14 @@
 package com.centreal.bodyswitch.domain.event.entity;
 
 import com.centreal.bodyswitch.common.BaseTimeEntity;
-import com.centreal.bodyswitch.domain.event.constant.EventStatus;
+import com.centreal.bodyswitch.domain.event.constants.EventStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Entity
 @Table(name = "event")
@@ -23,10 +23,14 @@ public class Event extends BaseTimeEntity {
     @Column(nullable = false)
     private String title;
 
+    @Column(nullable = false, name = "sub_title")
+    private String subTitle;
+
     @Column(nullable = false)
     private String author;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Lob
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String content;
 
     @Column(name = "view_count")
@@ -48,10 +52,40 @@ public class Event extends BaseTimeEntity {
         this.viewCount++;
     }
 
-    public void checkExpired(LocalDate date) {
-        if (date.isBefore(this.endDate)) {
+    public void checkStatus(LocalDate startDate, LocalDate endDate) {
+        LocalDate now = LocalDate.now();
+        if (now.isBefore(startDate)) {
+            this.status = EventStatus.UPCOMING;
+        } else if (now.isAfter(endDate)) {
+            this.status = EventStatus.EXPIRED;
+        } else {
             this.status = EventStatus.IN_PROGRESS;
         }
     }
 
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public void updateEvent(String title, String subTitle, String content, LocalDate startDate, LocalDate endDate) {
+        this.title = title;
+        this.subTitle = subTitle;
+        this.content = content;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
+    public void updateStatus(EventStatus status) {
+        this.status = status;
+    }
+
+    @Builder
+    public Event(String title, String subTitle, String author, String content, LocalDate startDate, LocalDate endDate) {
+        this.title = title;
+        this.subTitle = subTitle;
+        this.author = author;
+        this.content = content;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
 }

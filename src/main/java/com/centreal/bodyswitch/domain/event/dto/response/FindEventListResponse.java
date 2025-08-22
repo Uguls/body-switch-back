@@ -31,16 +31,22 @@ public class FindEventListResponse {
     public static class EventItem {
         private Long id;
         private String title;
-        private String content;
-        private LocalDate endTime;
+        private String subTitle;
+        private LocalDate startDate;
+        private LocalDate endDate;
+        private String author;
+        private Integer viewCount;
         private String imageUrl;
 
         public static EventItem from(Event event) {
             return EventItem.builder()
                     .id(event.getId())
                     .title(event.getTitle())
-                    .content(event.getContent())
-                    .endTime(event.getEndDate())
+                    .subTitle(event.getSubTitle())
+                    .startDate(event.getStartDate())
+                    .endDate(event.getEndDate())
+                    .author(event.getAuthor())
+                    .viewCount(event.getViewCount())
                     .imageUrl(event.getImageUrl())
                     .build();
         }

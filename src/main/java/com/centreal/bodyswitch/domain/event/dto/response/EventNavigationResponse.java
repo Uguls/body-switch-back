@@ -11,12 +11,14 @@ import lombok.NoArgsConstructor;
 public class EventNavigationResponse {
     private Long id;
     private String title;
-    private String content;
+    private String subTitle;
+    private String imgUrl;
 
     @QueryProjection
-    public EventNavigationResponse(Long id, String title, String content) {
+    public EventNavigationResponse(Long id, String title, String subTitle, String imgUrl) {
         this.id = id;
         this.title = title;
-        this.content = content;
+        this.subTitle = subTitle;
+        this.imgUrl = imgUrl;
     }
 }

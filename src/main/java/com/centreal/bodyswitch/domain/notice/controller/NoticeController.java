@@ -1,12 +1,15 @@
 package com.centreal.bodyswitch.domain.notice.controller;
 
-import com.centreal.bodyswitch.domain.event.dto.response.FindEventListResponse;
-import com.centreal.bodyswitch.domain.event.dto.response.FindEventResponse;
+import com.centreal.bodyswitch.common.security.CustomUserDetails;
+import com.centreal.bodyswitch.domain.notice.dto.request.CreateNoticeRequest;
+import com.centreal.bodyswitch.domain.notice.dto.request.NoticeFindCondition;
 import com.centreal.bodyswitch.domain.notice.dto.response.FindNoticeListResponse;
 import com.centreal.bodyswitch.domain.notice.dto.response.FindNoticeResponse;
 import com.centreal.bodyswitch.domain.notice.service.NoticeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,13 +29,13 @@ public class NoticeController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/search/{keyword}")
+    @GetMapping("/search")
     public ResponseEntity<FindNoticeListResponse> findKeywordNoticeList(
-            @PathVariable(name = "keyword") String keyword,
+            @ModelAttribute NoticeFindCondition condition,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size
     ) {
-        FindNoticeListResponse response = noticeService.findKeywordNoticeList(keyword, page, size);
+        FindNoticeListResponse response = noticeService.findKeywordNoticeList(condition, page, size);
         return ResponseEntity.ok(response);
     }
 
@@ -42,6 +45,32 @@ public class NoticeController {
     ) {
         FindNoticeResponse response = noticeService.findNotice(id);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<String> createNotice(
+            @RequestBody CreateNoticeRequest request,
+            @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        noticeService.createNotice(request, user);
+        return  ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteNotice(
+            @PathVariable(name = "id") Long id
+    ) {
+        noticeService.deleteNotice(id);
+        return  ResponseEntity.ok("공지 삭제에 성공하였습니다.");
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<String> editNotice(
+            @PathVariable(name = "id") Long id,
+            @RequestBody CreateNoticeRequest request
+    ) {
+        noticeService.editNotice(id, request);
+        return  ResponseEntity.status(HttpStatus.OK).build();
     }
 
 }

@@ -1,6 +1,6 @@
 package com.centreal.bodyswitch.domain.inquire.dto.response;
 
-import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.constants.InquireStatus;
 import com.centreal.bodyswitch.domain.inquire.entity.Inquire;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;

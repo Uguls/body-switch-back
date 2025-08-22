@@ -1,14 +1,16 @@
 package com.centreal.bodyswitch.domain.inquire.controller;
 
-import com.centreal.bodyswitch.domain.inquire.constant.InquireStatus;
+import com.centreal.bodyswitch.domain.inquire.dto.request.ChangeStatusRequest;
 import com.centreal.bodyswitch.domain.inquire.dto.request.InquireFindCondition;
 import com.centreal.bodyswitch.domain.inquire.dto.request.SaveInquireRequest;
 import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireListResponse;
 import com.centreal.bodyswitch.domain.inquire.dto.response.FindInquireResponse;
 import com.centreal.bodyswitch.domain.inquire.service.InquireService;
+import com.centreal.bodyswitch.common.security.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -46,9 +48,10 @@ public class InquireController {
     @PatchMapping("/{id}/change-status")
     public ResponseEntity<String> changeStatus(
             @PathVariable(name = "id") Long id,
-            @RequestBody InquireStatus status
+            @RequestBody ChangeStatusRequest request,
+            @AuthenticationPrincipal CustomUserDetails user
     ) {
-        inquireService.changeStatus(id, status);
+        inquireService.changeStatus(id, request.getStatus(), user);
 
         return ResponseEntity.ok("성공적으로 변경되었습니다.");
     }
